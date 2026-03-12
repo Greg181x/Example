@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Craftory — Artisan Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --clay: #C4714A;
+    --clay-light: #F0DACE;
+    --clay-dark: #8B4F33;
+    --sage: #6B8C6E;
+    --sage-light: #D5E8D6;
+    --sage-dark: #3E5A41;
+    --linen: #F7F3EE;
+    --linen-dark: #EDE6DA;
+    --ink: #2C2417;
+    --ink-mid: #5A4E3C;
+    --ink-muted: #9C8E7A;
+    --cream: #FFFDF9;
+    --gold: #C49B3C;
+    --gold-light: #F5EDCD;
+    --surface: #FFFFFF;
+    --surface-raised: #FEFCF8;
+    --border: rgba(44,36,23,0.1);
+    --border-strong: rgba(44,36,23,0.2);
+    --shadow-sm: 0 1px 3px rgba(44,36,23,0.08);
+    --shadow-md: 0 4px 16px rgba(44,36,23,0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --transition: 0.2s ease;
+    --ff-display: 'Playfair Display', Georgia, serif;
+    --ff-body: 'DM Sans', sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --linen: #1E1A14;
+    --linen-dark: #2A2318;
+    --ink: #F0E8D8;
+    --ink-mid: #C8B89A;
+    --ink-muted: #7A6E5E;
+    --cream: #161210;
+    --surface: #241F17;
+    --surface-raised: #2E2820;
+    --border: rgba(240,232,216,0.1);
+    --border-strong: rgba(240,232,216,0.2);
+    --clay-light: #3A2418;
+    --sage-light: #1A2E1C;
+    --gold-light: #2A2210;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--ff-body);
+    background: var(--linen);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+    transition: background var(--transition), color var(--transition);
+  }
+
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: var(--clay);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-mark svg { width: 20px; height: 20px; }
+
+  .logo-text {
+    font-family: var(--ff-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text span {
+    color: var(--clay);
+    font-style: italic;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-mid);
+    transition: all var(--transition);
+    font-size: 16px;
+  }
+
+  .theme-toggle:hover { background: var(--linen-dark); }
+
+  .btn-primary {
+    background: var(--clay);
+    color: white;
+    border: none;
+    padding: 0.5rem 1.1rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--ff-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover { background: var(--clay-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink-mid);
+    border: 1px solid var(--border-strong);
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--ff-body);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .btn-secondary:hover { background: var(--linen-dark); color: var(--ink); }
+
+  .btn-icon {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-muted);
+    transition: all var(--transition);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .btn-icon:hover { background: var(--linen-dark); color: var(--ink); border-color: var(--border-strong); }
+  .btn-icon.danger:hover { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+
+  .main-layout {
+    display: flex;
+    flex: 1;
+  }
+
+  .sidebar {
+    width: 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.5rem 0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 0.75rem 1.25rem 0.25rem;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.55rem 1.25rem;
+    font-size: 14px;
+    color: var(--ink-mid);
+    cursor: pointer;
+    border-radius: 0;
+    transition: all var(--transition);
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-family: var(--ff-body);
+    position: relative;
+  }
+
+  .sidebar-item:hover { background: var(--linen-dark); color: var(--ink); }
+
+  .sidebar-item.active {
+    background: var(--clay-light);
+    color: var(--clay-dark);
+    font-weight: 500;
+  }
+
+  .sidebar-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--clay);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .sidebar-count {
+    margin-left: auto;
+    background: var(--linen-dark);
+    color: var(--ink-muted);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .sidebar-item.active .sidebar-count {
+    background: var(--clay);
+    color: white;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0.5rem 1.25rem;
+  }
+
+  .main-content {
+    flex: 1;
+    padding: 2rem 2rem;
+    overflow-y: auto;
+    min-width: 0;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .page-title {
+    font-family: var(--ff-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .page-subtitle {
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: var(--ff-display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .stat-sub {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  .stat-card.clay .stat-value { color: var(--clay); }
+  .stat-card.sage .stat-value { color: var(--sage-dark); }
+  .stat-card.gold .stat-value { color: var(--gold); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--ff-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+
+  .search-input:focus { border-color: var(--clay); box-shadow: 0 0 0 3px rgba(196,113,74,0.15); }
+  .search-input::placeholder { color: var(--ink-muted); }
+
+  select.filter-select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--ff-body);
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    transition: border-color var(--transition);
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239C8E7A' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+
+  select.filter-select:focus { border-color: var(--clay); }
+
+  .view-toggle {
+    display: flex;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .view-btn {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-muted);
+    transition: all var(--transition);
+    font-size: 14px;
+  }
+
+  .view-btn.active { background: var(--clay); color: white; }
+  .view-btn:not(.active):hover { background: var(--linen-dark); }
+
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .items-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .item-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .item-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--border-strong); }
+
+  .item-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--cat-color, var(--clay));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .item-card-list {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: all var(--transition);
+  }
+
+  .item-card-list:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+
+  .item-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    gap: 0.5rem;
+  }
+
+  .item-name {
+    font-family: var(--ff-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .item-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+
+  .item-card:hover .item-actions,
+  .item-card-list:hover .item-actions { opacity: 1; }
+
+  .category-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+    letter-spacing: 0.02em;
+  }
+
+  .item-price {
+    font-family: var(--ff-display);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--clay);
+  }
+
+  .item-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .stock-badge {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  .stock-ok { background: var(--sage-light); color: var(--sage-dark); }
+  .stock-low { background: var(--gold-light); color: #92400E; }
+  .stock-out { background: #FEE2E2; color: #991B1B; }
+
+  .item-desc {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .list-item-main { flex: 1; min-width: 0; }
+  .list-item-name { font-weight: 500; font-size: 14px; color: var(--ink); }
+  .list-item-cat { font-size: 12px; color: var(--ink-muted); }
+  .list-item-price { font-family: var(--ff-display); font-size: 1rem; font-weight: 600; color: var(--clay); }
+  .list-item-qty { font-size: 13px; color: var(--ink-mid); min-width: 60px; text-align: right; }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--ink-muted);
+  }
+
+  .empty-state-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--linen-dark);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 24px;
+  }
+
+  .empty-state h3 {
+    font-family: var(--ff-display);
+    font-size: 1.2rem;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+
+  .empty-state p { font-size: 14px; max-width: 280px; margin: 0 auto 1.25rem; }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44,36,23,0.5);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(44,36,23,0.2);
+    transform: translateY(12px);
+    transition: transform 0.2s ease;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    padding: 1.5rem 1.75rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: var(--ff-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--linen-dark);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-mid);
+    font-size: 16px;
+    transition: all var(--transition);
+  }
+
+  .modal-close:hover { background: var(--border-strong); color: var(--ink); }
+
+  .modal-body { padding: 1.25rem 1.75rem 1.75rem; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-full { grid-column: 1 / -1; }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+
+  label.form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-mid);
+  }
+
+  .form-input, .form-textarea, .form-select {
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--ff-body);
+    font-size: 14px;
+    outline: none;
+    transition: all var(--transition);
+    width: 100%;
+  }
+
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--clay);
+    box-shadow: 0 0 0 3px rgba(196,113,74,0.15);
+  }
+
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--ink-muted); }
+
+  .color-swatches {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .color-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all var(--transition);
+  }
+
+  .color-swatch.selected, .color-swatch:hover { transform: scale(1.15); border-color: var(--ink); }
+
+  .modal-footer {
+    padding: 0 1.75rem 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  .cat-modal-body { padding: 1.25rem 1.75rem 1.75rem; }
+
+  .cat-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
+
+  .cat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+  }
+
+  .cat-swatch { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+  .cat-name { flex: 1; font-size: 14px; font-weight: 500; color: var(--ink); }
+  .cat-count { font-size: 12px; color: var(--ink-muted); }
+
+  .cat-add-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+
+  .cat-page-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+  .cat-card-accent {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .cat-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  .cat-card-name {
+    font-family: var(--ff-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .cat-card-count { font-size: 13px; color: var(--ink-muted); }
+
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 0.65rem 1.1rem;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 300;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    max-width: 280px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+    z-index: 100;
+    justify-content: space-around;
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: transparent;
+    font-family: var(--ff-body);
+    transition: color var(--transition);
+  }
+
+  .mobile-nav-item.active { color: var(--clay); }
+  .mobile-nav-item svg { width: 20px; height: 20px; }
+
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .qty-btn {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--ink-mid);
+    transition: all var(--transition);
+    line-height: 1;
+  }
+
+  .qty-btn:hover { background: var(--linen-dark); color: var(--ink); }
+
+  .qty-display {
+    font-size: 14px;
+    font-weight: 500;
+    min-width: 32px;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .detail-panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(44,36,23,0.4);
+    z-index: 150;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .detail-panel-overlay.open { opacity: 1; pointer-events: all; }
+
+  .detail-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 360px;
+    height: 100vh;
+    background: var(--surface);
+    z-index: 160;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+    box-shadow: -8px 0 32px rgba(44,36,23,0.15);
+  }
+
+  .detail-panel.open { transform: translateX(0); }
+
+  .detail-panel-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+
+  .detail-panel-body { padding: 1.5rem; }
+
+  .detail-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+    gap: 1rem;
+  }
+
+  .detail-row:last-child { border-bottom: none; }
+  .detail-key { font-size: 13px; color: var(--ink-muted); flex-shrink: 0; }
+  .detail-val { font-size: 14px; color: var(--ink); font-weight: 500; text-align: right; }
+
+  .section-divider {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding-top: 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .inline-edit-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .mobile-nav { display: flex; }
+    .main-content { padding: 1rem 1rem 5rem; }
+    .items-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .form-grid { grid-template-columns: 1fr; }
+    .detail-panel { width: 100%; }
+    header { padding: 0 1rem; }
+    .logo-text { font-size: 1.1rem; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 480px) {
+    .items-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .page-title { font-size: 1.4rem; }
+  }
+
+  @media (min-width: 1280px) {
+    .items-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    .main-content { padding: 2rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 2L3 6v8l7 4 7-4V6L10 2z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M10 2v14M3 6l7 4 7-4" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-text">Craft<span>ory</span></span>
+    </div>
+    <div class="header-right">
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+        <svg id="themeIconSun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="themeIconMoon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn-primary" id="openAddModal">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Item
+      </button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section-label">Views</div>
+      <button class="sidebar-item active" data-page="inventory" onclick="switchPage('inventory',this)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        All Items
+        <span class="sidebar-count" id="sidebarAllCount">0</span>
+      </button>
+      <button class="sidebar-item" data-page="categories" onclick="switchPage('categories',this)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Categories
+        <span class="sidebar-count" id="sidebarCatCount">0</span>
+      </button>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-label">By Category</div>
+      <div id="sidebarCats"></div>
+    </aside>
+
+    <main class="main-content">
+      <div class="page-view active" id="page-inventory">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title" id="inventoryPageTitle">All Items</h1>
+            <p class="page-subtitle" id="inventoryPageSubtitle">Your complete craft inventory</p>
+          </div>
+        </div>
+
+        <div class="stats-row" id="statsRow">
+          <div class="stat-card clay">
+            <div class="stat-label">Total Items</div>
+            <div class="stat-value" id="statTotalItems">0</div>
+            <div class="stat-sub">across all categories</div>
+          </div>
+          <div class="stat-card sage">
+            <div class="stat-label">Total Stock</div>
+            <div class="stat-value" id="statTotalStock">0</div>
+            <div class="stat-sub">units available</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-label">Inventory Value</div>
+            <div class="stat-value" id="statTotalValue">$0</div>
+            <div class="stat-sub">at listed prices</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Low Stock</div>
+            <div class="stat-value" id="statLowStock" style="color:var(--gold)">0</div>
+            <div class="stat-sub">items need restocking</div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search items...">
+          </div>
+          <select class="filter-select" id="filterCategory">
+            <option value="">All Categories</option>
+          </select>
+          <select class="filter-select" id="filterStock">
+            <option value="">All Stock</option>
+            <option value="in">In Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
+          </select>
+          <select class="filter-select" id="sortSelect">
+            <option value="name">Name</option>
+            <option value="price_asc">Price: Low</option>
+            <option value="price_desc">Price: High</option>
+            <option value="qty_asc">Qty: Low</option>
+            <option value="qty_desc">Qty: High</option>
+            <option value="newest">Newest</option>
+          </select>
+          <div class="view-toggle">
+            <button class="view-btn active" id="viewGrid" onclick="setView('grid')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </button>
+            <button class="view-btn" id="viewList" onclick="setView('list')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="itemsContainer"></div>
+      </div>
+
+      <div class="page-view" id="page-categories">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Categories</h1>
+            <p class="page-subtitle">Organize your crafts by type</p>
+          </div>
+          <button class="btn-primary" id="openCatModal">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Category
+          </button>
+        </div>
+        <div class="cat-page-grid" id="catPageGrid"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<nav class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-item active" onclick="switchPage('inventory',this);document.querySelectorAll('.mobile-nav-item').forEach(b=>b.classList.remove('active'));this.classList.add('active')">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    Inventory
+  </button>
+  <button class="mobile-nav-item" onclick="switchPage('categories',this);document.querySelectorAll('.mobile-nav-item').forEach(b=>b.classList.remove('active'));this.classList.add('active')">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    Categories
+  </button>
+  <button class="mobile-nav-item" onclick="document.getElementById('openAddModal').click()">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Add Item
+  </button>
+</nav>
+
+<div class="modal-overlay" id="itemModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="modalTitle">Add Item</h2>
+      <button class="modal-close" onclick="closeModal('itemModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label class="form-label" for="iName">Item Name</label>
+          <input type="text" class="form-input" id="iName" placeholder="e.g. Hand-woven Basket">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="iPrice">Price ($)</label>
+          <input type="number" class="form-input" id="iPrice" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="iQty">Quantity</label>
+          <input type="number" class="form-input" id="iQty" placeholder="0" min="0" step="1">
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label" for="iCategory">Category</label>
+          <select class="form-input form-select" id="iCategory">
+            <option value="">Select a category</option>
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label" for="iSku">SKU / Code <span style="color:var(--ink-muted);font-weight:400">(optional)</span></label>
+          <input type="text" class="form-input" id="iSku" placeholder="e.g. BAS-001">
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label" for="iDesc">Description <span style="color:var(--ink-muted);font-weight:400">(optional)</span></label>
+          <textarea class="form-input form-textarea" id="iDesc" placeholder="Describe your craft item..."></textarea>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Low Stock Alert at</label>
+          <input type="number" class="form-input" id="iLowStock" placeholder="5" min="0" step="1">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('itemModal')">Cancel</button>
+      <button class="btn-primary" id="saveItemBtn" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="catModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">Manage Categories</h2>
+      <button class="modal-close" onclick="closeModal('catModal')">✕</button>
+    </div>
+    <div class="cat-modal-body">
+      <div class="cat-list" id="catList"></div>
+      <div style="margin-bottom:0.75rem">
+        <label class="form-label" style="display:block;margin-bottom:6px">New Category Name</label>
+        <div class="cat-add-row">
+          <input type="text" class="form-input" id="newCatName" placeholder="e.g. Ceramics" style="flex:1">
+          <button class="btn-primary" onclick="addCategory()">Add</button>
+        </div>
+        <div style="margin-top:0.75rem">
+          <label class="form-label" style="display:block;margin-bottom:6px">Color</label>
+          <div class="color-swatches" id="catColorSwatches"></div>
+        </div>
+        <div style="margin-top:0.75rem">
+          <label class="form-label" style="display:block;margin-bottom:6px">Icon</label>
+          <div id="catIconPicker" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" onclick="closeModal('catModal')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="detail-panel-overlay" id="detailOverlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-panel-header">
+    <h2 class="modal-title" id="detailName"></h2>
+    <button class="modal-close" onclick="closeDetail()">✕</button>
+  </div>
+  <div class="detail-panel-body" id="detailBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PALETTE = ['#C4714A','#6B8C6E','#C49B3C','#7B6FAF','#C07080','#5B8EA6','#4A8B6E','#A07850'];
+const ICONS = ['🧶','🪡','🎨','🪵','🧪','🌿','💎','🪴','🔮','🧱','🪞','🎭','🌸','🍂','🧲'];
+let items = [], categories = [], editingId = null, currentCat = null, currentView = 'grid', darkMode = false;
+
+function load() {
+  try { items = JSON.parse(localStorage.getItem('craftory_items') || '[]'); } catch(e) { items = []; }
+  try { categories = JSON.parse(localStorage.getItem('craftory_cats') || '[]'); } catch(e) { categories = []; }
+  if (!categories.length) {
+    categories = [
+      { id: uid(), name: 'Ceramics', color: '#7B6FAF', icon: '🧱' },
+      { id: uid(), name: 'Textiles', color: '#6B8C6E', icon: '🧶' },
+      { id: uid(), name: 'Jewelry', color: '#C49B3C', icon: '💎' },
+      { id: uid(), name: 'Woodwork', color: '#C4714A', icon: '🪵' },
+    ];
+    saveCats();
+  }
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function save() { localStorage.setItem('craftory_items', JSON.stringify(items)); }
+function saveCats() { localStorage.setItem('craftory_cats', JSON.stringify(categories)); }
+
+function getFilteredItems() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cat = document.getElementById('filterCategory').value;
+  const stock = document.getElementById('filterStock').value;
+  const sort = document.getElementById('sortSelect').value;
+  let arr = [...items];
+  if (currentCat) arr = arr.filter(i => i.categoryId === currentCat);
+  if (q) arr = arr.filter(i => i.name.toLowerCase().includes(q) || (i.description||'').toLowerCase().includes(q) || (i.sku||'').toLowerCase().includes(q));
+  if (cat) arr = arr.filter(i => i.categoryId === cat);
+  if (stock === 'in') arr = arr.filter(i => i.qty > (i.lowStock||5));
+  else if (stock === 'low') arr = arr.filter(i => i.qty > 0 && i.qty <= (i.lowStock||5));
+  else if (stock === 'out') arr = arr.filter(i => i.qty === 0);
+  arr.sort((a,b) => {
+    if (sort === 'name') return a.name.localeCompare(b.name);
+    if (sort === 'price_asc') return a.price - b.price;
+    if (sort === 'price_desc') return b.price - a.price;
+    if (sort === 'qty_asc') return a.qty - b.qty;
+    if (sort === 'qty_desc') return b.qty - a.qty;
+    if (sort === 'newest') return (b.created||0) - (a.created||0);
+    return 0;
+  });
+  return arr;
+}
+
+function getStockClass(item) {
+  const thresh = item.lowStock != null ? item.lowStock : 5;
+  if (item.qty === 0) return 'stock-out';
+  if (item.qty <= thresh) return 'stock-low';
+  return 'stock-ok';
+}
+
+function getStockLabel(item) {
+  if (item.qty === 0) return 'Out of Stock';
+  const thresh = item.lowStock != null ? item.lowStock : 5;
+  if (item.qty <= thresh) return `Low: ${item.qty}`;
+  return `${item.qty} in stock`;
+}
+
+function getCat(id) { return categories.find(c => c.id === id) || null; }
+
+function renderItems() {
+  const arr = getFilteredItems();
+  const container = document.getElementById('itemsContainer');
+  if (!arr.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📦</div><h3>No items found</h3><p>Try adjusting your search or filters, or add a new item to get started.</p><button class="btn-primary" onclick="document.getElementById('openAddModal').click()" style="margin:0 auto"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add First Item</button></div>`;
+    return;
+  }
+  if (currentView === 'grid') {
+    container.innerHTML = `<div class="items-grid">${arr.map(renderItemCard).join('')}</div>`;
+  } else {
+    container.innerHTML = `<div class="items-list">${arr.map(renderItemRow).join('')}</div>`;
+  }
+}
+
+function renderItemCard(item) {
+  const cat = getCat(item.categoryId);
+  const color = cat ? cat.color : '#9C8E7A';
+  const stockCls = getStockClass(item);
+  const stockLbl = getStockLabel(item);
+  const priceStr = item.price != null ? `$${parseFloat(item.price).toFixed(2)}` : '—';
+  return `<div class="item-card" style="--cat-color:${color}" onclick="openDetail('${item.id}')">
+    <div class="item-header">
+      <div class="item-name">${esc(item.name)}</div>
+      <div class="item-actions">
+        <button class="btn-icon" title="Edit" onclick="event.stopPropagation();editItem('${item.id}')"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="btn-icon danger" title="Delete" onclick="event.stopPropagation();deleteItem('${item.id}')"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+      </div>
+    </div>
+    ${cat ? `<div class="category-badge" style="background:${color}22;color:${color}">${cat.icon||''} ${esc(cat.name)}</div>` : ''}
+    ${item.description ? `<div class="item-desc">${esc(item.description)}</div>` : ''}
+    <div class="item-meta">
+      <span class="item-price">${priceStr}</span>
+      <span class="stock-badge ${stockCls}">${stockLbl}</span>
+    </div>
+  </div>`;
+}
+
+function renderItemRow(item) {
+  const cat = getCat(item.categoryId);
+  const color = cat ? cat.color : '#9C8E7A';
+  const stockCls = getStockClass(item);
+  const priceStr = item.price != null ? `$${parseFloat(item.price).toFixed(2)}` : '—';
+  return `<div class="item-card-list" onclick="openDetail('${item.id}')">
+    <div style="width:10px;height:36px;border-radius:4px;background:${color};flex-shrink:0"></div>
+    <div class="list-item-main">
+      <div class="list-item-name">${esc(item.name)}</div>
+      <div class="list-item-cat">${cat ? (cat.icon||'') + ' ' + esc(cat.name) : 'Uncategorized'}${item.sku ? ' · ' + esc(item.sku) : ''}</div>
+    </div>
+    <span class="stock-badge ${stockCls}" style="flex-shrink:0">${item.qty}</span>
+    <span class="list-item-price" style="flex-shrink:0">${priceStr}</span>
+    <div class="item-actions" style="flex-shrink:0">
+      <button class="btn-icon" title="Edit" onclick="event.stopPropagation();editItem('${item.id}')"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+      <button class="btn-icon danger" title="Delete" onclick="event.stopPropagation();deleteItem('${item.id}')"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+    </div>
+  </div>`;
+}
+
+function renderStats() {
+  const arr = currentCat ? items.filter(i => i.categoryId === currentCat) : items;
+  document.getElementById('statTotalItems').textContent = arr.length;
+  document.getElementById('statTotalStock').textContent = arr.reduce((s,i) => s + (i.qty||0), 0);
+  const val = arr.reduce((s,i) => s + ((i.price||0) * (i.qty||0)), 0);
+  document.getElementById('statTotalValue').textContent = '$' + val.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.getElementById('statLowStock').textContent = arr.filter(i => { const t = i.lowStock != null ? i.lowStock : 5; return i.qty > 0 && i.qty <= t; }).length;
+}
+
+function renderSidebar() {
+  document.getElementById('sidebarAllCount').textContent = items.length;
+  document.getElementById('sidebarCatCount').textContent = categories.length;
+  const el = document.getElementById('sidebarCats');
+  el.innerHTML = categories.map(cat => {
+    const count = items.filter(i => i.categoryId === cat.id).length;
+    const active = currentCat === cat.id;
+    return `<button class="sidebar-item${active?' active':''}" onclick="filterByCat('${cat.id}',this)">
+      <span style="color:${cat.color};font-size:14px">${cat.icon||'📦'}</span>
+      ${esc(cat.name)}
+      <span class="sidebar-count">${count}</span>
+    </button>`;
+  }).join('');
+}
+
+function renderCategoryFilter() {
+  const sel = document.getElementById('filterCategory');
+  const icat = document.getElementById('iCategory');
+  const opts = categories.map(c => `<option value="${c.id}">${c.icon||''} ${esc(c.name)}</option>`).join('');
+  sel.innerHTML = '<option value="">All Categories</option>' + opts;
+  icat.innerHTML = '<option value="">Select a category</option>' + opts;
+}
+
+function renderCatPage() {
+  const el = document.getElementById('catPageGrid');
+  if (!categories.length) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">📂</div><h3>No categories yet</h3><p>Create categories to organize your crafts.</p></div>`;
+    return;
+  }
+  el.innerHTML = categories.map(cat => {
+    const count = items.filter(i => i.categoryId === cat.id).length;
+    return `<div class="cat-card" onclick="filterByCat('${cat.id}');switchPage('inventory')">
+      <div class="cat-card-accent" style="background:${cat.color}"></div>
+      <div class="cat-card-icon" style="background:${cat.color}22">${cat.icon||'📦'}</div>
+      <div class="cat-card-name">${esc(cat.name)}</div>
+      <div class="cat-card-count">${count} item${count !== 1 ? 's' : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderCatModal() {
+  const list = document.getElementById('catList');
+  list.innerHTML = categories.map(cat => {
+    const count = items.filter(i => i.categoryId === cat.id).length;
+    return `<div class="cat-item">
+      <div class="cat-swatch" style="background:${cat.color}"></div>
+      <span style="font-size:16px">${cat.icon||'📦'}</span>
+      <span class="cat-name">${esc(cat.name)}</span>
+      <span class="cat-count">${count}</span>
+      <button class="btn-icon danger" onclick="deleteCategory('${cat.id}')"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>`;
+  }).join('') || '<div style="text-align:center;color:var(--ink-muted);font-size:14px;padding:1rem">No categories yet</div>';
+  renderColorSwatches();
+  renderIconPicker();
+}
+
+let selectedColor = PALETTE[0];
+let selectedIcon = ICONS[0];
+
+function renderColorSwatches() {
+  document.getElementById('catColorSwatches').innerHTML = PALETTE.map(c =>
+    `<div class="color-swatch${c===selectedColor?' selected':''}" style="background:${c}" onclick="selectedColor='${c}';renderColorSwatches()"></div>`
+  ).join('');
+}
+
+function renderIconPicker() {
+  document.getElementById('catIconPicker').innerHTML = ICONS.map(ic =>
+    `<div onclick="selectedIcon='${ic}';renderIconPicker()" style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;border:2px solid ${ic===selectedIcon?'var(--clay)':'transparent'};background:${ic===selectedIcon?'var(--clay-light)':'var(--linen-dark)'};transition:all 0.15s">${ic}</div>`
+  ).join('');
+}
+
+function addCategory() {
+  const name = document.getElementById('newCatName').value.trim();
+  if (!name) return;
+  categories.push({ id: uid(), name, color: selectedColor, icon: selectedIcon });
+  saveCats();
+  document.getElementById('newCatName').value = '';
+  renderCatModal();
+  renderSidebar();
+  renderCategoryFilter();
+  renderCatPage();
+  toast('Category added');
+}
+
+function deleteCategory(id) {
+  if (!confirm('Delete this category? Items in it will become uncategorized.')) return;
+  categories = categories.filter(c => c.id !== id);
+  items.forEach(i => { if (i.categoryId === id) i.categoryId = ''; });
+  save(); saveCats();
+  renderCatModal();
+  renderSidebar();
+  renderCategoryFilter();
+  renderCatPage();
+  renderItems();
+  toast('Category deleted');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'itemModal') { editingId = null; resetForm(); }
+}
+
+function resetForm() {
+  ['iName','iPrice','iQty','iSku','iDesc','iLowStock'].forEach(f => document.getElementById(f).value = '');
+  document.getElementById('iCategory').value = '';
+  document.getElementById('modalTitle').textContent = 'Add Item';
+  document.getElementById('saveItemBtn').textContent = 'Save Item';
+}
+
+function editItem(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  editingId = id;
+  document.getElementById('iName').value = item.name || '';
+  document.getElementById('iPrice').value = item.price != null ? item.price : '';
+  document.getElementById('iQty').value = item.qty != null ? item.qty : '';
+  document.getElementById('iCategory').value = item.categoryId || '';
+  document.getElementById('iSku').value = item.sku || '';
+  document.getElementById('iDesc').value = item.description || '';
+  document.getElementById('iLowStock').value = item.lowStock != null ? item.lowStock : '';
+  document.getElementById('modalTitle').textContent = 'Edit Item';
+  document.getElementById('saveItemBtn').textContent = 'Update Item';
+  openModal('itemModal');
+  closeDetail();
+}
+
+function saveItem() {
+  const name = document.getElementById('iName').value.trim();
+  if (!name) { document.getElementById('iName').focus(); return; }
+  const price = parseFloat(document.getElementById('iPrice').value) || 0;
+  const qty = parseInt(document.getElementById('iQty').value) || 0;
+  const categoryId = document.getElementById('iCategory').value;
+  const sku = document.getElementById('iSku').value.trim();
+  const description = document.getElementById('iDesc').value.trim();
+  const lowStock = document.getElementById('iLowStock').value !== '' ? parseInt(document.getElementById('iLowStock').value) : 5;
+  if (editingId) {
+    const idx = items.findIndex(i => i.id === editingId);
+    if (idx > -1) items[idx] = { ...items[idx], name, price, qty, categoryId, sku, description, lowStock };
+    toast('Item updated');
+  } else {
+    items.push({ id: uid(), name, price, qty, categoryId, sku, description, lowStock, created: Date.now() });
+    toast('Item added');
+  }
+  save();
+  closeModal('itemModal');
+  renderAll();
+}
+
+function deleteItem(id) {
+  if (!confirm('Delete this item?')) return;
+  items = items.filter(i => i.id !== id);
+  save();
+  renderAll();
+  closeDetail();
+  toast('Item deleted');
+}
+
+function openDetail(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  const cat = getCat(item.categoryId);
+  const color = cat ? cat.color : '#9C8E7A';
+  document.getElementById('detailName').textContent = item.name;
+  document.getElementById('detailBody').innerHTML = `
+    ${cat ? `<div class="category-badge" style="background:${color}22;color:${color};margin-bottom:1rem">${cat.icon||''} ${esc(cat.name)}</div>` : ''}
+    ${item.description ? `<p style="font-size:14px;color:var(--ink-mid);margin-bottom:1rem;line-height:1.6">${esc(item.description)}</p>` : ''}
+    <div class="section-divider">Details</div>
+    <div class="detail-row"><span class="detail-key">Price</span><span class="detail-val" style="color:var(--clay);font-family:var(--ff-display)">$${parseFloat(item.price||0).toFixed(2)}</span></div>
+    <div class="detail-row"><span class="detail-key">Quantity</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="qty-control">
+          <button class="qty-btn" onclick="adjustQty('${item.id}',-1)">−</button>
+          <span class="qty-display" id="qtyDisplay_${item.id}">${item.qty}</span>
+          <button class="qty-btn" onclick="adjustQty('${item.id}',1)">+</button>
+        </div>
+        <span class="stock-badge ${getStockClass(item)}">${getStockLabel(item)}</span>
+      </div>
+    </div>
+    ${item.sku ? `<div class="detail-row"><span class="detail-key">SKU</span><span class="detail-val">${esc(item.sku)}</span></div>` : ''}
+    <div class="detail-row"><span class="detail-key">Stock Value</span><span class="detail-val">$${((item.price||0)*(item.qty||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>
+    <div class="detail-row"><span class="detail-key">Low Stock Alert</span><span class="detail-val">${item.lowStock != null ? item.lowStock : 5} units</span></div>
+    <div class="inline-edit-actions">
+      <button class="btn-primary" onclick="editItem('${item.id}')"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Edit</button>
+      <button class="btn-secondary" onclick="deleteItem('${item.id}')">Delete</button>
+    </div>`;
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function adjustQty(id, delta) {
+  const idx = items.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  items[idx].qty = Math.max(0, (items[idx].qty || 0) + delta);
+  save();
+  const disp = document.getElementById('qtyDisplay_' + id);
+  if (disp) disp.textContent = items[idx].qty;
+  renderItems();
+  renderStats();
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('open');
+  document.getElementById('detailOverlay').classList.remove('open');
+}
+
+function filterByCat(id, btn) {
+  currentCat = currentCat === id ? null : id;
+  const cat = getCat(id);
+  const title = currentCat && cat ? cat.name : 'All Items';
+  const sub = currentCat ? `Showing ${items.filter(i=>i.categoryId===id).length} items` : 'Your complete craft inventory';
+  document.getElementById('inventoryPageTitle').textContent = title;
+  document.getElementById('inventoryPageSubtitle').textContent = sub;
+  renderSidebar();
+  renderItems();
+  renderStats();
+  if (document.getElementById('page-categories').classList.contains('active')) {
+    switchPage('inventory');
+  }
+}
+
+function switchPage(page, btn) {
+  document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.sidebar-item[data-page]').forEach(b => b.classList.remove('active'));
+  const target = document.querySelector(`.sidebar-item[data-page="${page}"]`);
+  if (target) target.classList.add('active');
+  if (page === 'categories') renderCatPage();
+  if (page === 'inventory') renderItems();
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('viewGrid').classList.toggle('active', v === 'grid');
+  document.getElementById('viewList').classList.toggle('active', v === 'list');
+  renderItems();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderAll() {
+  renderCategoryFilter();
+  renderSidebar();
+  renderStats();
+  renderItems();
+  renderCatPage();
+}
+
+document.getElementById('openAddModal').addEventListener('click', () => {
+  editingId = null;
+  resetForm();
+  openModal('itemModal');
+});
+
+document.getElementById('openCatModal').addEventListener('click', () => {
+  renderCatModal();
+  openModal('catModal');
+});
+
+['searchInput','filterCategory','filterStock','sortSelect'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => renderItems());
+  document.getElementById(id).addEventListener('change', () => renderItems());
+});
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  darkMode = !darkMode;
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : '');
+  document.getElementById('themeIconSun').style.display = darkMode ? 'none' : '';
+  document.getElementById('themeIconMoon').style.display = darkMode ? '' : 'none';
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal('itemModal');
+    closeModal('catModal');
+    closeDetail();
+  }
+});
+
+document.getElementById('newCatName').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addCategory();
+});
+
+load();
+renderAll();
+</script>
+</body>
+</html>
